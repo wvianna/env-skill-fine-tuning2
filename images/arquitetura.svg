@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" role="img" aria-label="Arquitetura do pipeline de fine-tuning BERTimbau com LoRA">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#455a64"/>
+    </marker>
+    <style>
+      .title { font: 700 26px Arial, Helvetica, sans-serif; fill: #102a43; }
+      .subtitle { font: 400 14px Arial, Helvetica, sans-serif; fill: #486581; }
+      .box-title { font: 700 15px Arial, Helvetica, sans-serif; fill: #102a43; }
+      .box-text { font: 400 12px Arial, Helvetica, sans-serif; fill: #243b53; }
+      .label { font: 600 12px Arial, Helvetica, sans-serif; fill: #455a64; }
+      .box { stroke-width: 1.5; rx: 12; ry: 12; }
+      .arrow { stroke: #455a64; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1240" height="560" fill="#ffffff"/>
+  <text x="40" y="46" class="title">Fine-tuning BERTimbau + LoRA — arquitetura do experimento</text>
+  <text x="40" y="70" class="subtitle">Classificação de solicitações técnicas em português (4 classes: HARDWARE, SOFTWARE, REDE, INFRAESTRUTURA)</text>
+
+  <!-- Linha 1: dados -> tokenizer -> modelo/LoRA -> treino -->
+  <rect x="40" y="110" width="230" height="118" class="box" fill="#e3f2fd" stroke="#1e88e5"/>
+  <text x="58" y="138" class="box-title">Dados (JSONL)</text>
+  <text x="58" y="160" class="box-text">train.jsonl — 40 (10/classe)</text>
+  <text x="58" y="178" class="box-text">validation.jsonl — 40</text>
+  <text x="58" y="196" class="box-text">test.jsonl — 40</text>
+  <text x="58" y="214" class="box-text">Total: 120 amostras didáticas</text>
+
+  <rect x="310" y="110" width="210" height="118" class="box" fill="#e8f5e9" stroke="#43a047"/>
+  <text x="328" y="138" class="box-title">Tokenização</text>
+  <text x="328" y="160" class="box-text">Tokenizer BERTimbau</text>
+  <text x="328" y="178" class="box-text">max_length = 128</text>
+  <text x="328" y="196" class="box-text">padding dinâmico</text>
+  <text x="328" y="214" class="box-text">(DataCollatorWithPadding)</text>
+
+  <rect x="560" y="110" width="290" height="118" class="box" fill="#f3e5f5" stroke="#8e24aa"/>
+  <text x="578" y="138" class="box-title">BERTimbau Base + LoRA</text>
+  <text x="578" y="160" class="box-text">neuralmind/bert-base-portuguese-cased</text>
+  <text x="578" y="178" class="box-text">~110M parâmetros pré-treinados</text>
+  <text x="578" y="196" class="box-text">LoRA: r=8, α=16, dropout=0.1</text>
+  <text x="578" y="214" class="box-text">target: query, value | classifier salvo</text>
+
+  <rect x="890" y="110" width="310" height="118" class="box" fill="#fff3e0" stroke="#fb8c00"/>
+  <text x="908" y="138" class="box-title">Treinamento (Trainer HF)</text>
+  <text x="908" y="160" class="box-text">5 épocas | batch 8 | lr 2e-4</text>
+  <text x="908" y="178" class="box-text">weight_decay 0.01 | seed 42</text>
+  <text x="908" y="196" class="box-text">GPU NVIDIA A2 (cu118) ou CPU</text>
+  <text x="908" y="214" class="box-text">melhor modelo por f1_macro</text>
+
+  <line x1="270" y1="169" x2="306" y2="169" class="arrow"/>
+  <line x1="520" y1="169" x2="556" y2="169" class="arrow"/>
+  <line x1="850" y1="169" x2="886" y2="169" class="arrow"/>
+
+  <!-- Setas para baixo para linha 2 -->
+  <path d="M1045 228 L1045 270 L235 270 L235 300" class="arrow"/>
+
+  <!-- Linha 2: adaptador -> avaliação -> inferência -->
+  <rect x="40" y="310" width="250" height="118" class="box" fill="#fce4ec" stroke="#d81b60"/>
+  <text x="58" y="338" class="box-title">Adaptador LoRA</text>
+  <text x="58" y="360" class="box-text">models/bertimbau-lora/</text>
+  <text x="58" y="378" class="box-text">adapter_config.json</text>
+  <text x="58" y="396" class="box-text">adapter_model.safetensors</text>
+  <text x="58" y="414" class="box-text">tokenizer</text>
+
+  <rect x="350" y="310" width="300" height="118" class="box" fill="#e0f2f1" stroke="#00897b"/>
+  <text x="368" y="338" class="box-title">Avaliação (results/)</text>
+  <text x="368" y="360" class="box-text">Modelo original vs LoRA no test.jsonl</text>
+  <text x="368" y="378" class="box-text">accuracy, precision, recall, F1-macro</text>
+  <text x="368" y="396" class="box-text">matrizes de confusão (PNG)</text>
+  <text x="368" y="414" class="box-text">evaluation_results.json</text>
+
+  <rect x="710" y="310" width="250" height="118" class="box" fill="#ede7f6" stroke="#5e35b1"/>
+  <text x="728" y="338" class="box-title">Inferência</text>
+  <text x="728" y="360" class="box-text">src/predict.py</text>
+  <text x="728" y="378" class="box-text">modo interativo, CLI ou arquivo</text>
+  <text x="728" y="396" class="box-text">classe + confiança (softmax)</text>
+
+  <line x1="290" y1="369" x2="346" y2="369" class="arrow"/>
+  <line x1="650" y1="369" x2="706" y2="369" class="arrow"/>
+
+  <!-- Caixa de destaque inferior -->
+  <rect x="40" y="468" width="1160" height="62" class="box" fill="#eceff1" stroke="#78909c" stroke-dasharray="6 4"/>
+  <text x="58" y="494" class="label">Princípios</text>
+  <text x="142" y="494" class="box-text">Dados separados do código • adaptador LoRA leve • semente fixa (42) • métricas e logs versionáveis fora do git</text>
+  <text x="142" y="514" class="box-text">GPU é usada se disponível; sem CUDA o pipeline continua em CPU (partição cpu do Slurm).</text>
+</svg>

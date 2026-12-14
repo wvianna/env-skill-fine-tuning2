@@ -1,0 +1,40 @@
+{"text":"Meu desktop não dá sinal de vida ao pressionar o botão power.","label":0}
+{"text":"A tela do monitor fica preta mas o LED indica ligado.","label":0}
+{"text":"As teclas do teclado não digitam nada no sistema.","label":0}
+{"text":"O cursor do mouse travou e não se move.","label":0}
+{"text":"A impressora puxa o papel mas não imprime nada.","label":0}
+{"text":"O HD faz barulho de clique repetido.","label":0}
+{"text":"Teste de memória acusa erro no slot 2.","label":0}
+{"text":"Placa de vídeo não inicializa, sem imagem no boot.","label":0}
+{"text":"Bateria do notebook não carrega, só funciona na tomada.","label":0}
+{"text":"Ventoinha do CPU gira em velocidade máxima constante.","label":0}
+{"text":"Windows não inicia, fica na tela de reparo automático.","label":1}
+{"text":"Excel fecha inesperadamente ao abrir planilha grande.","label":1}
+{"text":"Falha ao instalar pacote de atualização do Office.","label":1}
+{"text":"Chrome congela ao abrir muitas abas simultâneas.","label":1}
+{"text":"Antivírus quarentena arquivo mas não limpa a infecção.","label":1}
+{"text":"Driver de vídeo NVIDIA desatualizado causa tela azul.","label":1}
+{"text":"Script de backup retorna erro de acesso negado.","label":1}
+{"text":"Atualização cumulativa do Windows para em 45%.","label":1}
+{"text":"Teams não detecta webcam integrada do notebook.","label":1}
+{"text":"Processo desconhecido consome toda CPU do servidor.","label":1}
+{"text":"Wi-Fi cai a cada poucos minutos no andar térreo.","label":2}
+{"text":"Sem acesso ao compartilhamento de arquivos da rede.","label":2}
+{"text":"Velocidade de download muito abaixo do contratado.","label":2}
+{"text":"Conexão de rede instável, cabo RJ45 danificado.","label":2}
+{"text":"Firewall impede conexão na porta 3306 do MySQL.","label":2}
+{"text":"Cliente VPN autentica mas não estabelece túnel.","label":2}
+{"text":"Nomes internos não resolvem, erro de DNS.","label":2}
+{"text":"Ping para gateway apresenta latência de 800ms.","label":2}
+{"text":"Portas 5 a 8 do switch não linkam equipamentos.","label":2}
+{"text":"Roteador da filial reinicia aleatoriamente.","label":2}
+{"text":"Climatização da sala de servidores desligou no fim de semana.","label":3}
+{"text":"Lâmpadas de emergência do laboratório piscando.","label":3}
+{"text":"Disjuntor do quadro geral desarma sem sobrecarga aparente.","label":3}
+{"text":"Queda de energia derrubou cluster sem shutdown ordenado.","label":3}
+{"text":"Nobreak apita e não sustenta carga por 10 minutos.","label":3}
+{"text":"Sensor acusa 32°C no cold aisle do data center.","label":3}
+{"text":"Goteira no forro pingando sobre rack de storage.","label":3}
+{"text":"Exaustão do CPD parada, temperatura subindo rápido.","label":3}
+{"text":"Conector de força frouxo na PDU do rack 3.","label":3}
+{"text":"Umidade relativa a 75% na sala de equipamentos.","label":3}

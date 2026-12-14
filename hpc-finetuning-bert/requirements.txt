@@ -1,0 +1,39 @@
+# Dependências Python para fine-tuning BERTimbau com LoRA
+# Instalar com: pip install -r requirements.txt (em venv com Python 3.11 do Spack)
+
+# Índice extra do PyTorch para wheels CUDA 11.8 (PyPI permanece como índice principal)
+--extra-index-url https://download.pytorch.org/whl/cu118
+
+# PyTorch com CUDA 11.8 (runtime CUDA embutido no wheel; usa o driver NVIDIA do nó)
+torch==2.3.0+cu118
+
+# Hugging Face Transformers
+transformers==4.41.0
+
+# PEFT (Parameter-Efficient Fine-Tuning) para LoRA
+peft==0.11.1
+
+# Accelerate para treinamento distribuído
+accelerate==0.31.0
+
+# Scikit-learn para métricas
+scikit-learn==1.5.0
+
+# NumPy
+numpy==1.26.4
+
+# TQDM para barras de progresso
+tqdm==4.66.4
+
+# Matplotlib e Seaborn para visualização (avaliação)
+matplotlib==3.8.4
+seaborn==0.13.2
+
+# Datasets (opcional, para carregar datasets do HF Hub)
+# datasets==2.19.0
+
+# Tokenizers (já vem com transformers, mas versão explícita)
+tokenizers==0.19.1
+
+# Safetensors para serialização segura
+safetensors==0.4.3

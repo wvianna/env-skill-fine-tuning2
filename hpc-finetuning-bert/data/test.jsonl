@@ -1,0 +1,40 @@
+{"text":"Computador não liga, fonte pode ter queimado.","label":0}
+{"text":"Monitor não exibe imagem, apenas luz de standby acesa.","label":0}
+{"text":"Teclado sem fio parou de funcionar após queda.","label":0}
+{"text":"Mouse óptico não rastreia movimento na superfície.","label":0}
+{"text":"Impressora atola papel toda vez que tenta imprimir.","label":0}
+{"text":"SSD não é reconhecido na BIOS do sistema.","label":0}
+{"text":"Memória DDR4 causa reinicialização aleatória do PC.","label":0}
+{"text":"GPU integrada não funciona, só dedicada dá imagem.","label":0}
+{"text":"Carregador do notebook esquenta demais e desliga.","label":0}
+{"text":"Cooler da GPU faz ruído de rolamento desgastado.","label":0}
+{"text":"Linux kernel panic ao tentar montar partição raiz.","label":1}
+{"text":"Word trava ao colar imagem de alta resolução.","label":1}
+{"text":"Erro 0x80070002 ao tentar atualizar Windows 11.","label":1}
+{"text":"Firefox consome 8GB RAM com poucas abas abertas.","label":1}
+{"text":"Windows Defender não remove trojan detectado.","label":1}
+{"text":"Driver AMD Adrenalin causa flickering na tela.","label":1}
+{"text":"Robocopy falha com erro 5 acesso negado.","label":1}
+{"text":"Patch Tuesday de março não instala, código 800f0922.","label":1}
+{"text":"Zoom não compartilha tela em Wayland.","label":1}
+{"text":"Servidor Linux com load average acima de 50.","label":1}
+{"text":"Rede corporativa instável, pacotes perdidos constantes.","label":2}
+{"text":"Não consigo mapear unidade de rede do servidor.","label":2}
+{"text":"Link dedicado 100Mbps entregando apenas 10Mbps.","label":2}
+{"text":"Porta do patch panel quebrada, sem link no switch.","label":2}
+{"text":"Regra de bloqueio no firewall impede API externa.","label":2}
+{"text":"OpenVPN conecta mas não roteia tráfego interno.","label":2}
+{"text":"Servidor DNS interno não responde consultas recursivas.","label":2}
+{"text":"Jitter acima de 100ms na videoconferência.","label":2}
+{"text":"SFP do uplink queimado, link down no core.","label":2}
+{"text":"Roteador de borda reinicia sob carga de tráfego.","label":2}
+{"text":"Ar condicionado precision falhou, temperatura 28°C.","label":3}
+{"text":"Luminárias LED do CPD com driver queimado.","label":3}
+{"text":"PDU principal desarmou, racks sem energia.","label":3}
+{"text":"Gerador não entrou em operação após queda de energia.","label":3}
+{"text":"Baterias do nobreak inchadas, autonomia zero.","label":3}
+{"text":"Hot aisle containment danificado, recirculação ar quente.","label":3}
+{"text":"Vazamento no piso elevado, água nos cabos de fibra.","label":3}
+{"text":"Chiller do CPD desligado por falha no compressor.","label":3}
+{"text":"Cabo C19 derretido na PDU por mau contato.","label":3}
+{"text":"Desumidificador desligado, umidade 80% no data center.","label":3}

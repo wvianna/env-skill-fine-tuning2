@@ -1,0 +1,40 @@
+{"text":"O computador não liga quando pressiono o botão de energia.","label":0}
+{"text":"O monitor apresenta uma tela preta mesmo com o computador ligado.","label":0}
+{"text":"O teclado deixou de funcionar depois de conectar ao computador.","label":0}
+{"text":"O mouse não responde aos movimentos e cliques.","label":0}
+{"text":"A impressora não imprime os documentos enviados.","label":0}
+{"text":"O disco rígido está fazendo barulhos estranhos.","label":0}
+{"text":"A memória RAM apresenta falhas nos testes de diagnóstico.","label":0}
+{"text":"A placa de vídeo não dá sinal no monitor.","label":0}
+{"text":"O notebook não carrega a bateria mesmo conectado na tomada.","label":0}
+{"text":"O cooler do processador está fazendo muito barulho.","label":0}
+{"text":"O sistema operacional apresenta erros durante a inicialização.","label":1}
+{"text":"O programa fecha sozinho quando tento abrir um arquivo.","label":1}
+{"text":"Não consigo instalar a atualização do aplicativo.","label":1}
+{"text":"O navegador trava ao acessar determinados sites.","label":1}
+{"text":"O antivírus detectou ameaças mas não consegue remover.","label":1}
+{"text":"O driver da placa de vídeo está desatualizado.","label":1}
+{"text":"O backup automático falha com erro de permissão.","label":1}
+{"text":"A atualização do Windows travou na porcentagem de 30%.","label":1}
+{"text":"O aplicativo de videoconferência não abre a câmera.","label":1}
+{"text":"O gerenciador de tarefas mostra uso de CPU em 100% sem motivo aparente.","label":1}
+{"text":"A conexão Wi-Fi está apresentando interrupções constantes.","label":2}
+{"text":"Não consigo acessar os servidores pela rede institucional.","label":2}
+{"text":"A Internet está muito lenta no laboratório.","label":2}
+{"text":"O cabo de rede está danificado e não há conexão.","label":2}
+{"text":"O firewall está bloqueando o acesso ao banco de dados.","label":2}
+{"text":"A VPN corporativa não conecta mesmo com credenciais corretas.","label":2}
+{"text":"O DNS não resolve os endereços dos sites internos.","label":2}
+{"text":"A latência da rede está acima de 500ms.","label":2}
+{"text":"O switch de rede apresenta portas queimadas.","label":2}
+{"text":"O roteador reinicia sozinho várias vezes ao dia.","label":2}
+{"text":"O ar-condicionado da sala de computadores não está funcionando.","label":3}
+{"text":"A iluminação do laboratório está apresentando problemas.","label":3}
+{"text":"O quadro elétrico está apresentando sinais de falha.","label":3}
+{"text":"A energia caiu e os servidores desligaram sem aviso.","label":3}
+{"text":"O nobreak não segurou a carga durante a queda de energia.","label":3}
+{"text":"A temperatura do data center está acima do limite seguro.","label":3}
+{"text":"Há vazamento de água no teto acima dos racks.","label":3}
+{"text":"O sistema de exaustão do data center parou de funcionar.","label":3}
+{"text":"Os cabos de força estão soltos nas tomadas do rack.","label":3}
+{"text":"A umidade do ambiente está muito alta para os equipamentos.","label":3}

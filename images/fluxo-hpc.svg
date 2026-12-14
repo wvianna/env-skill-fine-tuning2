@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 620" role="img" aria-label="Fluxo de execução HPC com Spack e Slurm">
+  <defs>
+    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#455a64"/>
+    </marker>
+    <style>
+      .title { font: 700 26px Arial, Helvetica, sans-serif; fill: #102a43; }
+      .subtitle { font: 400 14px Arial, Helvetica, sans-serif; fill: #486581; }
+      .box-title { font: 700 15px Arial, Helvetica, sans-serif; fill: #102a43; }
+      .box-text { font: 400 12px Arial, Helvetica, sans-serif; fill: #243b53; }
+      .small { font: 400 11px Arial, Helvetica, sans-serif; fill: #486581; }
+      .box { stroke-width: 1.5; rx: 12; ry: 12; }
+      .arrow { stroke: #455a64; stroke-width: 2; fill: none; marker-end: url(#arrow2); }
+    </style>
+  </defs>
+
+  <rect width="1240" height="620" fill="#ffffff"/>
+  <text x="40" y="46" class="title">Fluxo HPC — Spack no login, execução no Slurm (GPU ou CPU)</text>
+  <text x="40" y="70" class="subtitle">Concretizar/instalar/pip apenas no nó de login (mgt1); jobs usam o ambiente já pronto na NFS /home</text>
+
+  <!-- Coluna 1: login -->
+  <rect x="40" y="100" width="310" height="330" class="box" fill="#e3f2fd" stroke="#1e88e5"/>
+  <text x="58" y="130" class="box-title">Nó de login: mgt1</text>
+  <text x="58" y="148" class="small">Rocky Linux 8.9 · 64 CPUs · 251 GiB</text>
+
+  <rect x="60" y="164" width="270" height="62" rx="8" fill="#ffffff" stroke="#90caf9"/>
+  <text x="74" y="186" class="box-title">Spack 0.23.1</text>
+  <text x="74" y="204" class="box-text">spack.yaml (python@3.11.7)</text>
+  <text x="74" y="219" class="box-text">→ spack.lock (concretizado no login)</text>
+
+  <rect x="60" y="238" width="270" height="58" rx="8" fill="#ffffff" stroke="#90caf9"/>
+  <text x="74" y="260" class="box-title">Ambiente Python 3.11.7</text>
+  <text x="74" y="278" class="box-text">install_tree: /home/william.vianna/spack</text>
+  <text x="74" y="291" class="box-text">reutiliza Python já instalado</text>
+
+  <rect x="60" y="308" width="270" height="58" rx="8" fill="#ffffff" stroke="#90caf9"/>
+  <text x="74" y="330" class="box-title">.venv + pip (requirements.txt)</text>
+  <text x="74" y="348" class="box-text">torch 2.3.0+cu118 · transformers 4.41</text>
+  <text x="74" y="361" class="box-text">peft 0.11.1 · accelerate 0.31</text>
+
+  <rect x="60" y="378" width="270" height="38" rx="8" fill="#ffffff" stroke="#90caf9"/>
+  <text x="74" y="402" class="box-text">Pré-cache do BERTimbau no login (internet OK)</text>
+
+  <line x1="350" y1="265" x2="410" y2="265" class="arrow"/>
+  <text x="356" y="252" class="small">sbatch</text>
+
+  <!-- Coluna 2: Slurm -->
+  <rect x="414" y="100" width="400" height="330" class="box" fill="#e8f5e9" stroke="#43a047"/>
+  <text x="432" y="130" class="box-title">Slurm 23.11.8</text>
+  <text x="432" y="148" class="small">Partições verificadas: cpu (default) e gpu</text>
+
+  <rect x="434" y="164" width="360" height="112" rx="8" fill="#fff8e1" stroke="#ffb300"/>
+  <text x="448" y="186" class="box-title">Partição gpu — pedro-alvares-cabral</text>
+  <text x="448" y="204" class="box-text">2× NVIDIA A2 16 GB · GRES gpu:2 · 64 CPUs</text>
+  <text x="448" y="222" class="box-text">finetuning_a2.slurm (1 GPU, 4 CPUs, 32G, 1h)</text>
+  <text x="448" y="240" class="box-text">finetuning_2gpu.slurm (2 GPUs DDP, 8 CPUs, 64G)</text>
+  <text x="448" y="258" class="box-text">falha explícita se CUDA/GPUs não estiverem visíveis</text>
+
+  <rect x="434" y="292" width="360" height="112" rx="8" fill="#e1f5fe" stroke="#039be5"/>
+  <text x="448" y="314" class="box-title">Partição cpu — fallback</text>
+  <text x="448" y="332" class="box-text">bartolomeu-dias / vasco-da-gama · 64 CPUs · 251 GiB</text>
+  <text x="448" y="350" class="box-text">finetuning_cpu.slurm (16 CPUs, 32G, 2h)</text>
+  <text x="448" y="368" class="box-text">OMP_NUM_THREADS = CPUs alocadas</text>
+  <text x="448" y="386" class="box-text">use se a GPU estiver indisponível</text>
+
+  <!-- seta para resultados -->
+  <line x1="814" y1="265" x2="874" y2="265" class="arrow"/>
+
+  <!-- Coluna 3: resultados -->
+  <rect x="878" y="100" width="322" height="330" class="box" fill="#fce4ec" stroke="#d81b60"/>
+  <text x="896" y="130" class="box-title">Resultados e artefatos</text>
+  <text x="896" y="152" class="small">NFS /home compartilhada entre login e cálculo</text>
+  <text x="896" y="180" class="box-text">results/slurm-&lt;JOBID&gt;.out / .err</text>
+  <text x="896" y="202" class="box-text">results/metrics.json</text>
+  <text x="896" y="224" class="box-text">results/evaluation_results.json</text>
+  <text x="896" y="246" class="box-text">results/confusion_matrix_original.png</text>
+  <text x="896" y="268" class="box-text">results/confusion_matrix_adapted.png</text>
+  <text x="896" y="294" class="box-text">models/bertimbau-lora/ (adaptador + tokenizer)</text>
+  <text x="896" y="320" class="box-text">Registrar JobID, partição, nó, GPU/CPU,</text>
+  <text x="896" y="338" class="box-text">tempo e memória em VALIDATION-REPORT.md</text>
+
+  <!-- Rodapé de status -->
+  <rect x="40" y="466" width="1160" height="112" class="box" fill="#eceff1" stroke="#78909c" stroke-dasharray="6 4"/>
+  <text x="58" y="494" class="box-title">Regras das skills aplicadas</text>
+  <text x="58" y="516" class="box-text">• Diagnóstico é somente leitura; concretize/instale apenas no login (mgt1), nunca em nó de cálculo.</text>
+  <text x="58" y="536" class="box-text">• Aprovações A1–A4 registradas em INSTALLATION-LOG.md; sem PASS sem evidência executada; sem sbatch sem autorização.</text>
+  <text x="58" y="556" class="box-text">• Estado em 2026-12-14: spack.yaml válido, código/jobs revisados; execução (veja HANDOFF.md) pendente de aprovação.</text>
+</svg>

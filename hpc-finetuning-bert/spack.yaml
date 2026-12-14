@@ -1,0 +1,18 @@
+spack:
+  # Ambiente mínimo e reprodutível para o fine-tuning.
+  # Python 3.11.7 já está instalado na install_tree do usuário
+  # (/home/william.vianna/spack/linux-rocky8-zen/gcc-8.5.0/python-3.11.7-d2ytb5rtbatrzqxpdhknikmfepzoaa6f).
+  # CUDA/cuDNN não entram como specs: o PyTorch 2.3.0+cu118 (pip/venv) traz o
+  # runtime CUDA e usa o driver NVIDIA do nó; toolkit não é exigido em runtime.
+  specs:
+  - python@3.11.7
+
+  view: true
+
+  concretizer:
+    unify: true
+
+  config:
+    # Install tree do usuário; projeção padrão da config global ({hash} completo)
+    install_tree:
+      root: /home/william.vianna/spack

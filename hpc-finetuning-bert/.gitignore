@@ -1,0 +1,89 @@
+# .gitignore — hpc-finetuning-bert
+# Regra: versionar código, dados e manifests (spack.yaml + spack.lock);
+# ignorar venv, caches e artefatos de execução (preservar .gitkeep).
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ---- Ambientes virtuais ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Spack ----
+# spack.yaml e spack.lock DEVEM ser versionados — não os ignore.
+.spack-env/
+.spack/
+var/spack/stage/
+var/spack/cache/
+*.spack.lock.bak
+spack.lock.bak
+__spack_path_placeholder__/
+
+# ---- Resultados e modelos (artefatos de execução; preservar .gitkeep) ----
+results/*
+!results/.gitkeep
+models/*
+!models/.gitkeep
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# ---- Logs e saídas Slurm ----
+*.out
+*.err
+slurm-*.out
+slurm-*.err
+logs/
+*.log
+wandb/
+.tensorboard/
+
+# ---- Temporários / build ----
+build/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.exe
+tmp/
+.tmp/
+*.tmp
+*.swp
+*.swo
+*~
+core
+core.*
+
+# ---- Segredos ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+*credentials*
+*token*
+
+# ---- IDE / OS ----
+.idea/
+.vscode/
+.vscode/settings.local.json
+.DS_Store
+Thumbs.db
