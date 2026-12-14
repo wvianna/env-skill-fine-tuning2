@@ -1,0 +1,169 @@
+\section{Materiais e métodos}
+\label{sec:metodologia}
+
+\subsection{Arquitetura do cluster e inventário}
+
+O experimento foi realizado em um cluster HPC cujo estado foi levantado apenas
+com comandos de leitura no nó de login. A Tabela~\ref{tab:cluster} resume os
+recursos verificados.
+
+\begin{table}[H]
+  \centering
+  \caption{Recursos do cluster verificados antes da execução.}
+  \label{tab:cluster}
+  \small
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X}
+    \toprule
+    Item & Valor verificado \\
+    \midrule
+    Nó de login & \texttt{mgt1}, Rocky Linux 8.9, kernel 4.18.0-513.5.1.el8\_9.x86\_64 \\
+    CPU / memória & AMD EPYC 7302 (2 sockets, 16 núcleos por socket, 64 CPUs lógicas), 251 GiB de RAM, 2 nós NUMA, AVX2/FMA sem AVX-512 \\
+    Nó GPU & \texttt{pedro-alvares-cabral}, partição \texttt{gpu}, GRES \texttt{gpu:2}, 2$\times$ NVIDIA A2 de 16\,GB, 64 CPUs e 257.113 MB por nó \\
+    Partição CPU & \texttt{bartolomeu-dias} e \texttt{vasco-da-gama} (64 CPUs e 257.113 MB por nó) \\
+    Slurm & versão 23.11.8; partições \texttt{cpu} (padrão) e \texttt{gpu}; tempo padrão de 1 dia; \textit{OverSubscribe=NO} \\
+    Spack & 0.23.1 em \texttt{/opt/software/spack} (somente leitura); árvore de instalação do usuário em \texttt{/home/william.vianna/spack}; compilador \texttt{gcc@8.5.0} \\
+    Pacotes já disponíveis & \texttt{python@3.11.7}, \texttt{cuda@11.8.0}, \texttt{cudnn} 8.8/8.9, \texttt{cutensor} 2.0.1.2, \texttt{openblas} 0.3.26, \texttt{openmpi} 5.0.3, \texttt{py-pip}, \texttt{py-setuptools}, \texttt{py-wheel} \\
+    Rede & login \texttt{mgt1} acessa o Hugging Face Hub; nós de cálculo \textbf{sem} Internet (verificado em job) \\
+    Driver GPU & NVIDIA 550.54.14, CUDA 12.4 no nó GPU; não visível no login \texttt{mgt1} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Ambiente reproduzível com Spack}
+
+O ambiente foi declarado em um \texttt{spack.yaml} mínimo, por diretório
+(\texttt{hpc-finetuning-bert/}), com uma única especificação de versão fixa:
+\begin{lstlisting}[language=bash]
+spack:
+  specs:
+  - python@3.11.7
+  view: true
+  concretizer:
+    unify: true
+  config:
+    install_tree:
+      root: /home/william.vianna/spack
+\end{lstlisting}
+CUDA e cuDNN não foram declarados como especificações no Spack: o wheel
+\path{torch==2.3.0+cu118} traz o \textit{runtime} CUDA 11.8 e utiliza o
+driver NVIDIA do nó, de modo que o toolkit não é necessário em tempo de
+execução. A concretização (\texttt{spack -e . concretize}) e a instalação
+(\texttt{spack -e . install}) foram executadas no nó de login com o ambiente
+Spack já carregado. O resultado foram 29 pacotes reutilizados, zero
+compilações e um \texttt{spack.lock} com 39\,404 bytes. A ativação do ambiente
+em shells não interativos usa \texttt{spack env activate --dir <projeto>}.
+
+O ambiente Python do experimento foi criado com o Python 3.11.7 do Spack
+(\texttt{python -m venv .venv}) e as dependências instaladas por
+\texttt{pip install -r requirements.txt}: PyTorch 2.3.0+cu118
+\cite{paszke2019pytorch}, Transformers 4.41.0 \cite{wolf2020transformers},
+PEFT 0.11.1 \cite{peft_docs}, Accelerate 0.31.0, scikit-learn 1.5.0
+\cite{pedregosa2011scikit}, NumPy 1.26.4, Matplotlib 3.8.4, Seaborn 0.13.2,
+Tokenizers 0.19.1, Safetensors 0.4.3 e TQDM 4.66.4. O modelo base e o
+tokenizer foram pré-carregados no cache do Hugging Face durante a preparação
+no nó de login.
+
+\subsection{Conjunto de dados}
+
+O conjunto de dados é didático e foi fornecido em três arquivos JSON Lines no
+diretório \texttt{data/}, com 40 amostras cada (120 no total): treino,
+validação e teste. Cada arquivo contém dez amostras por classe, com as classes
+HARDWARE (0), SOFTWARE (1), REDE (2) e INFRAESTRUTURA (3). Cada registro é um
+objeto com os campos \texttt{text} e \texttt{label}, por exemplo:
+\begin{lstlisting}
+{"text":"O computador nao liga quando pressiono o botao de energia.","label":0}
+\end{lstlisting}
+As descrições de treino, validação e teste foram redigidas com variações
+linguísticas distintas (por exemplo, no teste há referências a \textit{SSD},
+\textit{driver AMD}, \textit{DNS}, \textit{nobreak} e \textit{racks}).
+
+\subsection{Modelo, LoRA e configuração de treinamento}
+
+O modelo base foi carregado com
+\texttt{AutoModelForSequenceClassification.from\_pretrained} com
+\texttt{num\_labels=4}. A configuração LoRA (Tabela~\ref{tab:treino}) foi
+aplicada com PEFT. O tokenizador truncou as sequências em no máximo 128
+tokens e o \textit{padding} dinâmico foi feito por
+\texttt{DataCollatorWithPadding} com múltiplo de 8.
+
+\begin{table}[H]
+  \centering
+  \caption{Hiperparâmetros efetivamente utilizados no job 27589.}
+  \label{tab:treino}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Parâmetro & Valor \\
+    \midrule
+    Modelo base & \texttt{neuralmind/bert-base-portuguese-cased} \\
+    LoRA & \texttt{task\_type=SEQ\_CLS}, $r=8$, $\alpha=16$, \texttt{lora\_dropout}=0,1 \\
+    Módulos alvo & \texttt{query}, \texttt{value}; \texttt{modules\_to\_save=[classifier]}; \texttt{bias=none} \\
+    Épocas & 25 \\
+    Tamanho de lote & 8 (treino e avaliação) \\
+    Taxa de aprendizado & $5 \times 10^{-4}$ (AdamW \cite{loshchilov2019adamw}), \textit{warmup} de 10\% \\
+    \textit{Weight decay} & 0,01 \\
+    Comprimento máximo & 128 tokens \\
+    Semente & 42 \\
+    Precisão & FP32 (\texttt{fp16=False}) \\
+    Critério de seleção & melhor F1-macro na validação \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Os hiperparâmetros são configuráveis por variáveis de ambiente
+(\path{TRAIN_EPOCHS}, \path{TRAIN_LEARNING_RATE},
+\path{TRAIN_BATCH_SIZE}). Os valores padrão adotados (25 épocas e
+$5 \times 10^{-4}$) diferem do exemplo inicial do estudo de caso (5 épocas e
+$2 \times 10^{-4}$) porque, com as 40 amostras de treino, o exemplo original
+gera apenas 25 passos de otimização e o adaptador colapsa em uma única classe
+(Seção~\ref{sec:discussao}).
+
+\subsection{Execução no Slurm e operação sem Internet}
+
+O treinamento foi submetido na partição \texttt{gpu} com o comando
+\path{sbatch slurm/finetuning_a2.slurm}. As diretivas do job são:
+\path{--partition=gpu}, \path{--nodes=1}, \path{--ntasks=1},
+\path{--cpus-per-task=4}, \path{--gres=gpu:1}, \path{--time=01:00:00} e
+\path{--mem=32G}. O script usa \texttt{set -Eeuo pipefail}, ativa o ambiente
+Spack por diretório, ativa o venv, verifica se há GPU visível (falhando
+explicitamente caso contrário), executa \texttt{src/train.py} e em seguida
+\texttt{src/evaluate.py}. Um job alternativo foi preparado para a partição
+\texttt{cpu} (16 CPUs, 32\,GB, 2\,h) e outro para duas GPUs com DDP via
+\texttt{torchrun}, mas ambos não foram executados (Seção~\ref{sec:discussao}).
+
+Como os nós de cálculo não possuem acesso à Internet, o primeiro job submetido
+ficou preso em repetições de conexão ao Hugging Face Hub e o segundo falhou
+com \texttt{ConnectionError}. A inspeção do código do Transformers 4.41
+mostrou que \texttt{from\_pretrained} chama \texttt{has\_file()}, que realiza
+uma requisição HTTP \texttt{HEAD} mesmo com \texttt{HF\_HUB\_OFFLINE=1} quando
+o cache contém \texttt{pytorch\_model.bin}. A solução foi exportar nos jobs o
+caminho do diretório local do \textit{snapshot} no cache do Hugging Face
+(\texttt{BERTIMBAU\_MODEL\_PATH}, resolvido a partir da NFS
+\texttt{\$HOME/.cache/huggingface}) e manter as variáveis de modo offline
+(\texttt{HF\_HUB\_OFFLINE=1}, \texttt{TRANSFORMERS\_OFFLINE=1},
+\texttt{HF\_DATASETS\_OFFLINE=1}). O código em \texttt{src/} aceita esse
+caminho nas funções de carregamento do modelo.
+
+A Figura~\ref{fig:fluxo} resume o pipeline de fine-tuning e o fluxo de
+execução no cluster.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/fluxo_trabalho}}
+  \caption{Pipeline de fine-tuning (a) e fluxo de execução no cluster (b).}
+  \label{fig:fluxo}
+\end{figure}
+
+\subsection{Avaliação e protocolo de verificação}
+
+O modelo adaptado foi avaliado no arquivo \texttt{test.jsonl} (40 amostras) e
+comparado a uma linha de base: o mesmo modelo base com a cabeça de
+classificação recém-inicializada, sem fine-tuning. Foram registradas acurácia,
+precisão, \textit{recall} e F1-score macro, além das métricas por classe e das
+matrizes de confusão (Figuras~\ref{fig:cm-adaptada} e
+\ref{fig:cm-original}). O treinamento e a avaliação foram executados no mesmo
+job, com metadados registrados em \texttt{results/} (JSON do Trainer, JSON de
+avaliação, matrizes PNG e logs do Slurm). A inferência foi testada em três
+textos novos com \texttt{src/predict.py}, executado em CPU no nó de login.
+Todas as afirmações numéricas deste artigo foram extraídas desses arquivos de
+resultado.

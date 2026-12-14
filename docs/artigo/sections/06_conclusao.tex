@@ -1,0 +1,25 @@
+\section{Conclusão}
+\label{sec:conclusao}
+
+Este trabalho documentou o ciclo completo de fine-tuning do BERTimbau Base com
+LoRA para classificação de solicitações técnicas em português em um cluster HPC
+com GPUs NVIDIA A2. O objetivo foi atingido para o experimento principal: o
+ambiente Spack foi concretizado e instalado sem compilações (29 pacotes
+reutilizados, \texttt{spack.lock} gerado), o venv Python 3.11.7 foi preparado
+com PyTorch 2.3.0+cu118, Transformers 4.41.0 e PEFT 0.11.1, e o treinamento foi
+executado com sucesso no job Slurm 27589 na GPU NVIDIA A2, concluído em 22\,s.
+
+O adaptador LoRA treinado, com 297.988 parâmetros treináveis (0,2728\% do
+total), atingiu no conjunto de teste acurácia de 0,7250 e F1-macro de 0,7303,
+ante 0,2500 e 0,1000 do modelo original sem treinamento. A inferência em três
+textos novos (HARDWARE 76,47\%, REDE 85,25\% e INFRAESTRUTURA 93,14\%)
+confirmou o funcionamento do adaptador em CPU, após o carregamento offline a
+partir do cache local.
+
+As limitações estão explicitadas: o conjunto didático de 120 amostras não
+permite conclusões de generalização, a linha de base não é um classificador
+treinado, os jobs de duas GPUs (DDP) e de fallback em CPU foram preparados mas
+não executados, e não houve medição contínua de utilização/memória da GPU.
+Ainda assim, o experimento demonstrou de ponta a ponta a integração entre
+Spack, Slurm, PyTorch, Transformers, PEFT e o modelo BERTimbau, com todos os
+resultados e falhas intermediárias documentados nos arquivos do repositório.

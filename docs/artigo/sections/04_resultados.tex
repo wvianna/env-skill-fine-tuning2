@@ -1,0 +1,143 @@
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{Ambiente e execução do job}
+
+A concretização e a instalação do ambiente Spack foram concluídas sem
+compilações: 29 pacotes já presentes na árvore do usuário foram reutilizados e
+o \texttt{spack.lock} foi gerado com 39\,404 bytes. O venv Python 3.11.7 foi
+criado e as dependências foram instaladas com sucesso; no nó de login,
+\texttt{torch.cuda.is\_available()} retorna \texttt{False} porque o driver não
+é visível fora dos nós de cálculo. O job 27589 foi submetido e concluído com
+sucesso; a Tabela~\ref{tab:job} apresenta seus metadados.
+
+\begin{table}[H]
+  \centering
+  \caption{Metadados do job de treinamento e avaliação (job 27589).}
+  \label{tab:job}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Campo & Valor \\
+    \midrule
+    JobID / nome & 27589 / \texttt{bertimbau-lora-1gpu} \\
+    Partição / nó & \texttt{gpu} / \texttt{pedro-alvares-cabral} \\
+    Recursos & 1 GPU (\texttt{gres/gpu:1}), 4 CPUs, 32\,GB, limite de 1\,h \\
+    Estado / código de saída & \texttt{COMPLETED} / \texttt{0:0} \\
+    Tempo decorrido & \texttt{00:00:22} (22\,s) \\
+    GPU detectada & NVIDIA A2, 15\,356 MiB ($\approx 15{,}6$\,GB) \\
+    Driver / CUDA do sistema & NVIDIA 550.54.14 / CUDA 12.4 \\
+    PyTorch / CUDA do PyTorch & 2.3.0+cu118 / 11.8; \texttt{CUDA disponível: True} \\
+    Parâmetros treináveis & 297.988 de 109.224.200 (0,2728\%) \\
+    Tempo de treinamento & 7,6979\,s (129,905 amostras/s; 16,238 passos/s) \\
+    Perda média de treino & 0,6568 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Evolução do treinamento}
+
+A Figura~\ref{fig:curva} mostra a evolução dos indicadores ao longo das 25
+épocas. A perda de treino cai de 1,3934 na época 1 para 0,0757 na época 25
+(média 0,6568), enquanto a perda de validação cai de 1,3889 para 0,5822. O
+F1-macro de validação sobe de 0,0978 na época 1 para 0,8466 na época 19
+(melhor valor, com acurácia de 0,8500) e termina em 0,8237 na época 25. A
+Figura~\ref{fig:f1classe} compara o F1 por classe no conjunto de teste.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{curva_treinamento.pdf}
+  \caption{Métricas por época do job 27589: F1-macro e acurácia na validação
+  (eixo esquerdo) e perdas de treino e validação (eixo direito).}
+  \label{fig:curva}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{f1_por_classe.pdf}
+  \caption{F1-score por classe no conjunto de teste (40 amostras): modelo
+  original com cabeça não treinada versus BERTimbau + LoRA.}
+  \label{fig:f1classe}
+\end{figure}
+
+\subsection{Resultados no conjunto de teste}
+
+A Tabela~\ref{tab:teste} compara o modelo original e o modelo adaptado no
+conjunto de teste. A Tabela~\ref{tab:classes} detalha as métricas por classe
+do modelo adaptado.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparação Original versus BERTimbau + LoRA no conjunto de teste
+  (40 amostras; job 27589).}
+  \label{tab:teste}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Métrica & Original & BERTimbau + LoRA & $\Delta$ (LoRA $-$ Original) \\
+    \midrule
+    Acurácia & 0,2500 & 0,7250 & $+0{,}4750$ \\
+    F1-macro & 0,1000 & 0,7303 & $+0{,}6303$ \\
+    Precisão macro & 0,0625 & 0,7688 & $+0{,}7063$ \\
+    \textit{Recall} macro & 0,2500 & 0,7250 & $+0{,}4750$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Métricas por classe no teste para o modelo com LoRA (10 amostras
+  por classe).}
+  \label{tab:classes}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Classe & Precisão & \textit{Recall} & F1 & Suporte \\
+    \midrule
+    HARDWARE       & 0,6000 & 0,6000 & 0,6000 & 10 \\
+    SOFTWARE       & 0,6000 & 0,9000 & 0,7200 & 10 \\
+    REDE           & 0,8750 & 0,7000 & 0,7778 & 10 \\
+    INFRAESTRUTURA & 1,0000 & 0,7000 & 0,8235 & 10 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+O modelo original, com cabeça de classificação recém-inicializada, atribuiu
+todas as amostras à classe HARDWARE, obtendo acurácia de 0,2500 e F1-macro de
+0,1000. O modelo adaptado obteve acurácia de 0,7250 e F1-macro de 0,7303. As
+matrizes de confusão dos dois modelos são apresentadas nas
+Figuras~\ref{fig:cm-original} e \ref{fig:cm-adaptada}. No modelo adaptado, as
+maiores confusões ocorreram entre HARDWARE e SOFTWARE (três amostras de
+HARDWARE classificadas como SOFTWARE) e entre REDE e SOFTWARE (três amostras
+de REDE classificadas como SOFTWARE).
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{confusion_matrix_original.png}
+    \caption{Modelo original.}
+    \label{fig:cm-original}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{confusion_matrix_adapted.png}
+    \caption{Modelo com LoRA.}
+    \label{fig:cm-adaptada}
+  \end{subfigure}
+  \caption{Matrizes de confusão no conjunto de teste (linhas: classe real;
+  colunas: classe predita), na ordem HARDWARE, SOFTWARE, REDE e
+  INFRAESTRUTURA.}
+  \label{fig:matrizes}
+\end{figure}
+
+\subsection{Inferência}
+
+O script \texttt{src/predict.py} foi executado em CPU no nó de login, com o
+modelo carregado offline do \textit{snapshot} local, em três textos novos. Os
+resultados foram: ``Meu computador não liga e não dá sinal'' classificado como
+HARDWARE (confiança 76,47\%); ``Não consigo acessar a rede Wi-Fi
+institucional'' classificado como REDE (85,25\%); e ``O ar-condicionado do
+laboratório parou de funcionar'' classificado como INFRAESTRUTURA (93,14\%).
+As três predições coincidem com a classe esperada.

@@ -34,7 +34,16 @@ env-skill-fine-tuning2/
 ├── LICENSE
 ├── .gitignore                 # Ignora venv/caches/artefatos; versiona spack.lock e docs
 ├── docs/
-│   └── memorial.md            # Documento inicial do estudo de caso
+│   ├── memorial.md            # Documento inicial do estudo de caso
+│   └── artigo/                # Artigo científico em LaTeX
+│       ├── artigo.pdf         # PDF final (versionado no git)
+│       ├── main.tex           # Fonte principal
+│       ├── references.bib     # Referências BibTeX
+│       ├── sections/          # Seções do artigo
+│       ├── figures/           # Figuras e diagrama TikZ
+│       ├── data/              # CSV derivado das métricas
+│       ├── scripts/           # make_figures.py
+│       └── README.md          # Como compilar
 ├── images/
 │   ├── arquitetura.svg        # Diagrama do pipeline de fine-tuning
 │   ├── fluxo-hpc.svg          # Diagrama do fluxo Spack + Slurm
@@ -160,11 +169,48 @@ houver GPU visível.
 |:--|:--|
 | [`hpc-finetuning-bert/README.md`](hpc-finetuning-bert/README.md) | Guia detalhado do experimento, dados, treino, avaliação, Slurm e monitoramento |
 | [`docs/memorial.md`](docs/memorial.md) | Documento inicial do estudo de caso e questões para os alunos |
+| [`docs/artigo/artigo.pdf`](docs/artigo/artigo.pdf) | Artigo científico final (LaTeX compilado), com resultados medidos no job 27589 |
+| [`docs/artigo/README.md`](docs/artigo/README.md) | Estrutura do artigo, geração de figuras e compilação |
 | [`hpc-finetuning-bert/CLUSTER-INVENTORY.md`](hpc-finetuning-bert/CLUSTER-INVENTORY.md) | Inventário verificado da infraestrutura e prefixos reais |
 | [`hpc-finetuning-bert/PROJECT-STATUS.md`](hpc-finetuning-bert/PROJECT-STATUS.md) | Desired/Observed/Plano, reconciliação e ADRs |
 | [`hpc-finetuning-bert/INSTALLATION-LOG.md`](hpc-finetuning-bert/INSTALLATION-LOG.md) | Operações que alteraram estado, erros e aprovações |
 | [`hpc-finetuning-bert/VALIDATION-REPORT.md`](hpc-finetuning-bert/VALIDATION-REPORT.md) | Testes executados, evidências e pendências |
 | [`hpc-finetuning-bert/HANDOFF.md`](hpc-finetuning-bert/HANDOFF.md) | Estado atual e continuidade entre sessões/agentes |
+
+---
+
+## Artigo científico
+
+O experimento está documentado em um artigo científico em LaTeX, mantido no
+repositório com o PDF final compilado:
+
+- **PDF final**: [`docs/artigo/artigo.pdf`](docs/artigo/artigo.pdf)
+- **Fontes LaTeX**: [`docs/artigo/main.tex`](docs/artigo/main.tex),
+  [`docs/artigo/sections/`](docs/artigo/sections/) e
+  [`docs/artigo/references.bib`](docs/artigo/references.bib)
+- **Figuras reproduzíveis**: `docs/artigo/figures/` (diagrama TikZ, curvas e
+  F1 por classe gerados por `docs/artigo/scripts/make_figures.py`, além das
+  matrizes de confusão de `hpc-finetuning-bert/results/`)
+- **Dados derivados**: [`docs/artigo/data/curvas_treinamento.csv`](docs/artigo/data/curvas_treinamento.csv)
+
+O artigo cobre introdução, fundamentação (BERTimbau, LoRA, métricas, Spack e
+Slurm), metodologia, resultados medidos no job 27589 (acurácia 0,7250 e
+F1-macro 0,7303 contra 0,2500 e 0,1000 do modelo original), discussão,
+limitações (dataset didático de 120 amostras, duas GPUs e fallback em CPU não
+executados, ausência de monitoramento contínuo da GPU) e conclusão. O autor
+aparece com afiliação marcada como `[AFILIAÇÃO A INSERIR]`.
+
+Para regerar figuras e compilar novamente:
+
+```bash
+/usr/bin/python3 docs/artigo/scripts/make_figures.py
+cd docs/artigo
+latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+cp build/main.pdf artigo.pdf
+```
+
+O `build/` e os arquivos temporários LaTeX são ignorados pelo `.gitignore`; o
+PDF final `docs/artigo/artigo.pdf` é versionado de propósito.
 
 ---
 
@@ -185,6 +231,9 @@ houver GPU visível.
 - **Preparado e não executado**: `slurm/finetuning_2gpu.slurm` (2 GPUs DDP — nó único
   tinha só 1 GPU livre) e `slurm/finetuning_cpu.slurm` (fallback CPU — GPU disponível;
   caminho CPU validado na inferência).
+- **Artigo científico**: [`docs/artigo/artigo.pdf`](docs/artigo/artigo.pdf)
+  (12 páginas, LaTeX compilado com `latexmk`) documenta metodologia, resultados,
+  discussão e limitações; fontes em `docs/artigo/`.
 - **Limitação**: dataset didático de 120 amostras (40/40/40); métricas não generalizam.
 
 ![Matriz de confusão do adaptador LoRA](images/confusion_matrix_adapted.png)
@@ -200,6 +249,8 @@ Consulte [`hpc-finetuning-bert/HANDOFF.md`](hpc-finetuning-bert/HANDOFF.md) ante
 - `slurm-job-assistant`: planejamento de jobs, diretivas, partições/GRES verificados,
   validação estática com `validate-sbatch.sh` e fallback CPU.
 - `create-readme`: estrutura e organização deste README e do README do projeto.
+- `artigo-cientifico-latex`: redação, figuras reproduzíveis e compilação do
+  artigo em `docs/artigo/`.
 
 ## Referências técnicas
 

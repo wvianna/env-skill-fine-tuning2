@@ -1,0 +1,42 @@
+\begin{tikzpicture}[
+    node distance=6mm and 8mm,
+    box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
+                minimum height=10mm, minimum width=20mm, inner sep=3pt},
+    arr/.style={-{Stealth[length=2mm]}, draw=black!70, line width=0.6pt},
+    group/.style={draw=black!35, dashed, rounded corners=4pt, inner sep=6pt}
+  ]
+
+  % ---------- (a) Pipeline de fine-tuning ----------
+  \node[font=\footnotesize\bfseries, anchor=west] at (-0.2,4.4) {(a) Pipeline de fine-tuning};
+  \node[box, fill=blue!8] (dados) at (0,3.3) {Dados JSONL\\40/40/40};
+  \node[box, fill=green!10, right=of dados] (tok) {Tokenizer\\BERTimbau};
+  \node[box, fill=violet!10, right=of tok] (modelo) {BERTimbau Base\\(110M) + LoRA\\$r=8$, $\alpha=16$};
+  \node[box, fill=orange!12, right=of modelo] (treino) {Trainer\\25 épocas\\GPU ou CPU};
+  \node[box, fill=red!8, right=of treino] (eval) {Avaliação\\Original vs LoRA};
+  \node[box, fill=red!8, below=of eval] (pred) {Inferência\\classe + confiança};
+
+  \draw[arr] (dados) -- (tok);
+  \draw[arr] (tok) -- (modelo);
+  \draw[arr] (modelo) -- (treino);
+  \draw[arr] (treino) -- (eval);
+  \draw[arr] (eval) -- (pred);
+
+  % ---------- (b) Fluxo HPC ----------
+  \node[font=\footnotesize\bfseries, anchor=west] at (-0.2,-0.4) {(b) Fluxo de execução no cluster HPC};
+  \node[box, fill=blue!8, minimum width=30mm, minimum height=18mm] (login) at (0,-2.1)
+        {\textbf{Nó de login \texttt{mgt1}}\\Spack 0.23.1\\\texttt{spack.yaml} $\to$ \texttt{spack.lock}\\venv Python 3.11.7\\\texttt{pip install}};
+  \node[box, fill=green!10, minimum width=26mm, minimum height=18mm, right=14mm of login] (slurm)
+        {\textbf{Slurm 23.11.8}\\partição \texttt{gpu}\\GRES \texttt{gpu:1}\\4 CPUs, 32\,GB, 1\,h};
+  \node[box, fill=orange!12, minimum width=28mm, minimum height=18mm, right=14mm of slurm] (gpu)
+        {\textbf{pedro-alvares-cabral}\\NVIDIA A2 16\,GB\\driver 550.54.14\\PyTorch 2.3.0+cu118};
+  \node[box, fill=red!8, minimum width=28mm, minimum height=18mm, right=14mm of gpu] (res)
+        {\textbf{NFS \texttt{/home}}\\resultados e matrizes\\adaptador LoRA\\logs Slurm};
+  \node[box, fill=gray!10, minimum width=70mm, below=8mm of slurm]
+        (offline) {Nós de cálculo sem Internet: cache HF na NFS + \texttt{BERTIMBAU\_MODEL\_PATH} + \texttt{HF\_HUB\_OFFLINE=1}};
+
+  \draw[arr] (login) -- node[above, font=\tiny]{\texttt{sbatch}} (slurm);
+  \draw[arr] (slurm) -- (gpu);
+  \draw[arr] (gpu) -- (res);
+  \draw[arr, dashed] (offline.north) -- (slurm.south);
+
+\end{tikzpicture}

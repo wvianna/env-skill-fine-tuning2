@@ -1,0 +1,78 @@
+\section{Fundamentação teórica}
+\label{sec:fundamentacao}
+
+\subsection{Fine-tuning e modelos pré-treinados}
+
+O treinamento do zero inicializa os pesos de forma aleatória e exige grandes
+volumes de dados rotulados. O fine-tuning, por outro lado, parte de um modelo
+pré-treinado em uma tarefa auto-supervisionada e o adapta a uma tarefa
+supervisionada específica. No caso do BERT \cite{devlin2019bert}, o modelo é
+pré-treinado com objetivos de mascaramento e predição de sentença e pode ser
+reaproveitado para classificação de sequências adicionando-se uma cabeça de
+classificação sobre a representação do token especial \texttt{[CLS]}.
+
+O BERTimbau \cite{souza2020bertimbau} aplica essa arquitetura ao português
+brasileiro. A variante \textit{base}, disponibilizada no Hugging Face Hub como
+\texttt{neuralmind/bert-base-portuguese-cased} \cite{bertimbau_hf}, possui
+cerca de 110 milhões de parâmetros e foi utilizada neste trabalho.
+
+\subsection{Low-Rank Adaptation (LoRA)}
+
+Dado um peso pré-treinado $W_0 \in \mathbb{R}^{d \times k}$, o LoRA
+\cite{hu2021lora} mantém $W_0$ congelado e aprende uma atualização de baixo
+posto:
+\begin{equation}
+  W = W_0 + \Delta W, \qquad \Delta W = \frac{\alpha}{r} B A,
+  \label{eq:lora}
+\end{equation}
+em que $A \in \mathbb{R}^{r \times k}$ e $B \in \mathbb{R}^{d \times r}$ são as
+matrizes treináveis, $r$ é o posto e $\alpha$ é um fator de escala. A
+inicialização padrão adota $A$ com valores aleatórios gaussianos e $B$ nulo, de
+modo que $\Delta W = 0$ no início do treinamento. Para $r \ll \min(d,k)$, o
+número de parâmetros treináveis cai de $d \times k$ para $r(d+k)$.
+
+Neste experimento, foram adaptadas as projeções \texttt{query} e \texttt{value}
+das camadas de atenção, com $r=8$, $\alpha=16$ e \textit{dropout} de 0,1. A
+cabeça de classificação foi marcada como \texttt{modules\_to\_save}, ou seja,
+seus pesos também são treinados e persistidos junto ao adaptador
+\cite{peft_docs}.
+
+\subsection{Métricas de classificação}
+
+A avaliação utilizou precisão, \textit{recall}, F1-score e acurácia. Para a
+classe $c$, com verdadeiros positivos $TP_c$, falsos positivos $FP_c$ e falsos
+negativos $FN_c$:
+\begin{equation}
+  P_c = \frac{TP_c}{TP_c + FP_c}, \qquad
+  R_c = \frac{TP_c}{TP_c + FN_c}, \qquad
+  F1_c = \frac{2 P_c R_c}{P_c + R_c}.
+  \label{eq:f1}
+\end{equation}
+O F1-macro é a média aritmética dos $F1_c$ das quatro classes, atribuindo o
+mesmo peso a cada categoria, enquanto a acurácia é a fração de predições
+corretas \cite{pedregosa2011scikit}.
+
+\subsection{Ambiente reproduzível e agendamento em HPC}
+
+O Spack \cite{gamblin2015spack,spack_docs} organiza dependências de software em
+ambientes declarativos. O manifesto \texttt{spack.yaml} registra as
+especificações e o \texttt{spack.lock} fixa a solução concretizada, permitindo
+reconstruir o ambiente em outra sessão ou nó. A concretização deve ocorrer em
+um nó com acesso à rede (tipicamente o nó de login), enquanto os nós de cálculo
+consomem apenas o ambiente já instalado.
+
+O Slurm \cite{yoo2003slurm,slurm_docs} gerencia a fila de jobs e aloca recursos
+declarados por diretivas como partição, número de nós, CPUs por tarefa, memória,
+tempo máximo e \textit{Generic Resource Scheduling} (GRES) para GPUs. As
+métricas de execução (tempo decorrido, uso máximo de memória e código de saída)
+são registradas pelo próprio agendador.
+
+\subsection{Trabalhos relacionados e posicionamento}
+
+LoRA foi proposto para reduzir o custo de adaptação de modelos de linguagem de
+grande porte \cite{hu2021lora} e foi incorporado à biblioteca PEFT
+\cite{peft_docs}. O BERTimbau forneceu modelos pré-treinados em português
+\cite{souza2020bertimbau}. Este trabalho não propõe um novo algoritmo; sua
+contribuição é a integração verificável desses componentes em um fluxo HPC
+completo com Spack, Slurm, execução em GPU e fallback em CPU, além do registro
+de evidências, falhas e limitações.

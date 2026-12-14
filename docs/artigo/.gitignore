@@ -1,0 +1,22 @@
+# Temporários de compilação LaTeX do artigo.
+# O PDF final (artigo.pdf) é versionado de propósito; não o ignore.
+build/
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bcf
+*.run.xml
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.xdv
+*.nav
+*.snm
+*.vrb
+missfont.log

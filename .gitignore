@@ -31,8 +31,14 @@ agents.log
 *.out
 *.run.xml
 *.synctex.gz
+*.synctex(busy)
 *.toc
 *.xdv
+*.nav
+*.snm
+*.vrb
+# PDF final do artigo em docs/artigo/artigo.pdf é versionado de propósito.
+docs/artigo/build/
 
 # Python
 __pycache__/

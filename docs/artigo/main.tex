@@ -1,0 +1,107 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\fontfamily{lmr}
+\usepackage[T1]{fontenc}
+\emergencystretch=2em
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black,
+  pdftitle={Fine-tuning do BERTimbau com LoRA em cluster HPC},
+  pdfauthor={William Vianna}
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+\renewcommand{\abstractname}{Resumo}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\refname}{Referências}
+\renewcommand{\lstlistingname}{Listagem}
+
+\title{Fine-tuning do BERTimbau com LoRA para classificação de solicitações
+técnicas em português em cluster HPC gerenciado por Slurm e Spack}
+
+\author{William Vianna\thanks{[AFILIAÇÃO A INSERIR]}}
+\date{14 de dezembro de 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este trabalho documenta o ciclo completo de um experimento de fine-tuning de um
+modelo de linguagem pré-treinado em português em um cluster de computação de alto
+desempenho (HPC). O objetivo foi adaptar o modelo BERTimbau Base
+(\texttt{neuralmind/bert-base-portuguese-cased}) para classificar solicitações
+técnicas em quatro categorias (HARDWARE, SOFTWARE, REDE e INFRAESTRUTURA)
+utilizando Low-Rank Adaptation (LoRA) com posto $r=8$ e $\alpha=16$. O ambiente
+computacional foi organizado com o gerenciador de pacotes Spack (versão 0.23.1),
+reaproveitando uma instalação de Python 3.11.7 existente na árvore do usuário e
+evitando compilações; o treinamento foi executado por meio do agendador Slurm
+(versão 23.11.8) em uma GPU NVIDIA A2 de 16\,GB no nó
+\texttt{pedro-alvares-cabral}. O conjunto de dados didático contém 120 amostras
+balanceadas (40 de treino, 40 de validação e 40 de teste, dez por classe). O
+adaptador treinado possui 297.988 parâmetros treináveis (0,2728\% do total) e
+atingiu, no conjunto de teste, acurácia de 0,7250 e F1-macro de 0,7303, contra
+0,2500 e 0,1000 do modelo original com cabeça de classificação não treinada
+($\Delta$ de $+0{,}4750$ e $+0{,}6303$). O treinamento levou 7,70\,s (129,9
+amostras/s) e o job completo, incluindo avaliação, foi concluído em 22\,s. O
+trabalho também registra limitações (conjunto didático pequeno, ausência de
+execução em duas GPUs e ausência de medição contínua de memória/uso da GPU) e
+as soluções de engenharia adotadas para operar em nós de cálculo sem acesso à
+Internet.
+\end{abstract}
+
+\noindent\textbf{Palavras-chave:} BERTimbau; LoRA; fine-tuning; HPC; Slurm;
+Spack; processamento de linguagem natural.
+
+\input{sections/01_introducao}
+\input{sections/02_fundamentacao}
+\input{sections/03_metodologia}
+\input{sections/04_resultados}
+\input{sections/05_discussao}
+\input{sections/06_conclusao}
+
+\section*{Disponibilidade}
+\addcontentsline{toc}{section}{Disponibilidade}
+
+O código, os dados didáticos (120 amostras), os jobs Slurm, os manifests Spack
+(\texttt{spack.yaml} e \texttt{spack.lock}), os relatórios de inventário,
+validação e instalação e o projeto LaTeX deste artigo estão no repositório
+Git do experimento, no diretório \texttt{hpc-finetuning-bert/} e em
+\texttt{docs/artigo/}. O PDF final deste artigo é versionado no repositório.
+
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}

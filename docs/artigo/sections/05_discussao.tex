@@ -1,0 +1,93 @@
+\section{Discussão}
+\label{sec:discussao}
+
+\subsection{Interpretação dos resultados}
+
+O adaptador LoRA melhorou todas as métricas agregadas em relação à linha de
+base sem treinamento: acurácia de 0,2500 para 0,7250 e F1-macro de 0,1000 para
+0,7303. Esse comportamento é coerente com o objetivo do método
+\cite{hu2021lora}: com apenas 297.988 parâmetros treináveis (0,2728\% do
+modelo), o ajuste foi suficiente para deslocar as representações do BERTimbau
+pré-treinado em direção às quatro categorias de solicitações técnicas.
+
+O ganho, entretanto, deve ser interpretado com cautela. O conjunto de teste
+possui apenas 40 amostras (dez por classe), de modo que cada erro altera a
+acurácia em 2,5 pontos percentuais. A linha de base ``original'' não é um
+classificador treinado: a cabeça de classificação é inicializada
+aleatoriamente e, sem fine-tuning, o modelo atribuiu todas as amostras a
+HARDWARE. O valor de 0,1000 de F1-macro medido no job 27589 é, portanto, uma
+referência ilustrativa; em outra execução com a mesma semente (job 27588) a
+linha de base aleatória obteve F1-macro de 0,1455. Os resultados do modelo
+adaptado reportados na Tabela~\ref{tab:teste} são os do job 27589.
+
+No conjunto de teste, o melhor desempenho por classe foi INFRAESTRUTURA
+(F1 de 0,8235) e o menor foi HARDWARE (0,6000). As confusões concentraram-se
+em SOFTWARE, que recebeu três predições de HARDWARE e três de REDE, indicando
+que descrições de falha de hardware e de rede podem compartilhar vocabulário
+genérico (por exemplo, ``não funciona'', ``erro''). REDE apresentou a maior
+precisão entre as classes com erros (0,8750), mas \textit{recall} de 0,7000.
+
+\subsection{Falhas intermediárias e decisões de engenharia}
+
+O experimento envolveu quatro tentativas de execução, registradas nos
+relatórios do projeto. O job 27586 foi cancelado porque ficou preso em
+repetições de conexão com o Hugging Face Hub; o job 27587 falhou com
+\texttt{ConnectionError} em \texttt{model.safetensors}, pois o Transformers
+4.41 realiza uma requisição \texttt{HEAD} em \texttt{has\_file()} mesmo com
+as variáveis de modo offline, quando o cache contém apenas
+\texttt{pytorch\_model.bin}. A correção foi apontar o carregamento para o
+diretório local do \textit{snapshot} no cache compartilhado na NFS
+(\texttt{BERTIMBAU\_MODEL\_PATH}), o que foi validado com a rede bloqueada
+antes de reenviar o job.
+
+O job 27588 concluiu em 22\,s, mas com o exemplo inicial do memorial
+(5 épocas, taxa $2 \times 10^{-4}$) o F1-macro de teste foi 0,0833: com 40
+amostras, 5 épocas e lote 8 produzem apenas 25 passos de otimização, e o
+adaptador colapsou para uma única classe. Com 25 épocas, taxa
+$5 \times 10^{-4}$ e \textit{warmup} de 10\% (job 27589), o F1-macro passou a
+0,7303. Esse episódio reforça que os hiperparâmetros do exemplo didático não
+são adequados ao tamanho do conjunto quando se espera aprendizado efetivo.
+
+Outra decisão de engenharia foi evitar declarar CUDA/cuDNN como
+especificações do Spack. O wheel \texttt{torch==2.3.0+cu118} já fornece o
+runtime CUDA 11.8 e o driver 550.54.14 do nó GPU é compatível com ele (CUDA
+12.4 do sistema), de modo que o ambiente Spack ficou reduzido a Python 3.11.7,
+reaproveitando uma instalação preexistente na árvore do usuário. O resultado
+foi zero compilações e um \texttt{spack.lock} que fixa a concretização.
+
+\subsection{Limitações}
+
+As principais limitações deste estudo são:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Tamanho do conjunto de dados.} As 120 amostras didáticas (40
+  de treino, 40 de validação e 40 de teste) não sustentam conclusões de
+  generalização. Não foram calculados intervalos de confiança nem realizada
+  validação cruzada.
+  \item \textbf{Linha de base.} O modelo ``original'' não foi treinado; sua
+  cabeça de classificação é aleatória, o que enfraquece a comparação como
+  \textit{baseline} supervisionado.
+  \item \textbf{Duas GPUs e fallback em CPU não executados.} Os jobs
+  \path{slurm/finetuning_2gpu.slurm} (DDP com \texttt{torchrun}) e
+  \path{slurm/finetuning_cpu.slurm} (partição \texttt{cpu}, 16 CPUs) foram
+  preparados e passaram validação estática, mas não foram executados: no
+  primeiro caso, o nó GPU único tinha apenas uma GPU livre; no segundo, a GPU
+  estava disponível. O caminho de CPU foi exercitado na etapa de inferência.
+  \item \textbf{Medição de GPU.} Não foram coletadas amostras contínuas de
+  utilização, temperatura ou memória da GPU com \texttt{nvidia-smi} durante o
+  treinamento, que durou 7,70\,s. Os registros de recursos limitam-se aos
+  metadados do job no Slurm (tempo decorrido e recursos alocados).
+  \item \textbf{Dependência de cache na NFS.} Como os nós de cálculo não têm
+  Internet, a reprodutibilidade depende de o cache do Hugging Face ter sido
+  preenchido previamente no nó de login.
+\end{itemize}
+
+\subsection{Trabalhos futuros}
+
+Como continuação, propõe-se: (i) ampliar o conjunto de dados (centenas ou
+milhares de amostras por classe) com divisão estratificada 70/15/15,
+conforme o documento-base do estudo; (ii) repetir o treinamento com múltiplas
+sementes e reportar média e desvio das métricas; (iii) executar o job de duas
+GPUs com DDP e o job de CPU para comparar tempo, uso de memória e ganho de
+escala; (iv) coletar utilização e memória da GPU a partir de um
+\texttt{nvidia-smi} em laço no job; e (v) avaliar o custo-benefício de fundir
+o adaptador ao modelo base após o treinamento.

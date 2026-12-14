@@ -1,0 +1,47 @@
+\section{Introdução}
+
+A adaptação de modelos de linguagem pré-treinados a tarefas específicas tornou-se
+uma prática central em processamento de linguagem natural (PLN). Em vez de
+treinar uma rede do zero, o fine-tuning parte de um modelo que já incorpora
+conhecimento linguístico adquirido em grandes corpora e ajusta seus parâmetros a
+um domínio ou tarefa \cite{devlin2019bert}. Em instituições que recebem
+solicitações de suporte técnico, essa estratégia possibilita classificar
+automaticamente descrições textuais em categorias como problemas de hardware,
+software, rede e infraestrutura.
+
+Ainda assim, o fine-tuning completo de modelos com cerca de 110 milhões de
+parâmetros demanda memória e tempo computacional que podem ser limitantes em
+infraestruturas compartilhadas. O método Low-Rank Adaptation (LoRA)
+\cite{hu2021lora} contorna parcialmente esse custo ao congelar os pesos
+originais e treinar apenas matrizes de baixa ordem inseridas em camadas
+selecionadas, reduzindo drasticamente o número de parâmetros atualizados e o
+consumo de memória. Em paralelo, executar esse ciclo em um ambiente HPC exige
+lidar com dois problemas de engenharia: reproduzir o stack de software entre
+sessões e nós, e submeter o treinamento a um agendador de recursos que controla
+filas, GPUs e tempo máximo de execução.
+
+O Spack \cite{gamblin2015spack} é um gerenciador de pacotes voltado a HPC que
+permite declarar o ambiente em um manifesto versionável (\texttt{spack.yaml}) e
+fixar a decisão de concretização em um \texttt{spack.lock}. O Slurm
+\cite{yoo2003slurm} é o agendador responsável por alocar nós, CPUs, memória e
+GPUs, além de registrar logs e métricas de execução. Juntos, eles fornecem a
+base operacional para experimentos reprodutíveis em cluster.
+
+Este trabalho tem como objetivo documentar, de forma verificável, o ciclo
+completo de fine-tuning do modelo BERTimbau Base
+\cite{souza2020bertimbau,bertimbau_hf} com LoRA para classificação de
+solicitações técnicas em português em um cluster HPC com GPUs NVIDIA A2
+\cite{nvidiaA2}, usando Spack para o ambiente e Slurm para a execução. As
+contribuições são: (i) um ambiente Spack mínimo, concretizado e reutilizando
+instalações existentes, sem compilações; (ii) um pipeline de treinamento,
+avaliação e inferência que funciona em GPU e possui fallback em CPU;
+(iii) um job Slurm pronto para operar em nós de cálculo sem Internet a partir
+de cache local na NFS; e (iv) resultados experimentais medidos, com registro
+explícito de limitações e de falhas intermediárias corrigidas.
+
+O restante do artigo está organizado da seguinte forma. A
+Seção~\ref{sec:fundamentacao} apresenta a fundamentação teórica. A
+Seção~\ref{sec:metodologia} descreve a infraestrutura, o ambiente, os dados e
+o protocolo experimental. A Seção~\ref{sec:resultados} reporta os resultados
+medidos. A Seção~\ref{sec:discussao} discute os achados, as limitações e as
+decisões de engenharia. A Seção~\ref{sec:conclusao} conclui o trabalho.
